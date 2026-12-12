@@ -13,6 +13,11 @@
 <div id="app">
 
 <h1>Afterschool lessons</h1>
+
+<p v-if="bookingSubmitted">
+    Congratulations, your booking is confirmed!
+</p>
+
 <p>Lessons in Cart: {{ cart.length }}</p>
 <button @click="showCart = !showCart" :disabled="cart.length === 0 && !showCart">
     {{ showCart ? "Back to Lessons" : "View Cart" }}
@@ -62,6 +67,7 @@
 </main>
 
 
+
 <main v-else>
     <h2>My Basket</h2>
     <p>Lessons in Basket: {{ cart.length }}</p>
@@ -75,7 +81,20 @@
         </button>
     </div>
 
+    <h2>Complete Your Booking</h2>
+
+    <label for="customerName">Full Name:</label>
+    <input type="text" id="customerName" v-model="customerName">
+
+    <label for="customerPhone">Phone Number:</label>
+    <input type="text" id="customerPhone" v-model="customerPhone">
+
+    <button @click="confirmBooking" :disabled="!checkoutValid">
+        Confirm Booking
+    </button>
+
 </main>
+
 
 
 </div>
@@ -167,14 +186,20 @@ classes: [
 
 sortBy: "price",
 sortOrder: "ascending",
+
 cart: [],
-showCart: false
+showCart: false,
+customerName: "",
+customerPhone: "",
+bookingSubmitted: false
+
 
 
         }
     },
 
    
+
 
 
 computed: {
@@ -196,10 +221,38 @@ computed: {
             return 0;
         }
 
-       
         return this.classes.slice().sort(compareLessons);
+    },
+
+    checkoutValid: function() {
+        let name = this.customerName.trim();
+        let phone = this.customerPhone;
+
+        if (name === "" || phone === "" || this.cart.length === 0) {
+            return false;
+        }
+
+        for (let i = 0; i < name.length; i++) {
+            let letter = name[i];
+
+            if (!((letter >= "A" && letter <= "Z") ||
+                  (letter >= "a" && letter <= "z") ||
+                  letter === " ")) {
+                return false;
+            }
+        }
+
+        for (let i = 0; i < phone.length; i++) {
+            if (phone[i] < "0" || phone[i] > "9") {
+                return false;
+            }
+        }
+
+        return true;
     }
 },
+
+
 
 
 methods: {
@@ -226,8 +279,17 @@ methods: {
             lesson.spaces = lesson.spaces + 1;
             this.cart.splice(index, 1);
         }
+    },
+
+    confirmBooking: function() {
+        if (this.checkoutValid) {
+            this.bookingSubmitted = true;
+            this.cart = [];
+            this.showCart = false;
+        }
     }
 }
+
 
 
 });
