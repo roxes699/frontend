@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Afterschool lessons</title>
 
+
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+
 
 </head>
 
@@ -48,6 +51,8 @@
 
 
 <div v-for="lesson in sortedClasses" :key="lesson.id">
+<i v-bind:class="lesson.icon"></i>
+
 
 
 <h3>{{lesson.subject}}</h3>
@@ -110,76 +115,105 @@ const app = createApp({
            
 
 classes: [
-    {
-        id: 1,
-        subject: "English",
-        location: "Hendon",
-        price: 40,
-        spaces: 5
-    },
-    {
-        id: 2,
-        subject: "History",
-        location: "Reading",
-        price: 36,
-        spaces: 5
-    },
-    {
-        id: 3,
-        subject: "Geography",
-        location: "London",
-        price: 29,
-        spaces: 5
-    },
-    {
-        id: 4,
-        subject: "French",
-        location: "Wembley",
-        price: 33,
-        spaces: 5
-    },
-    {
-        id: 5,
-        subject: "Music",
-        location: "Slough",
-        price: 23,
-        spaces: 5
-    },
-    {
-        id: 6,
-        subject: "Information Technology",
-        location: "Hendon",
-        price: 50,
-        spaces: 5
-    },
-    {
-        id: 7,
-        subject: "Spanish",
-        location: "Hendon",
-        price: 26,
-        spaces: 5
-    },
-    {
-        id: 8,
-        subject: "Cooking",
-        location: "Hendon",
-        price: 17,
-        spaces: 5
-    },
-    {
-        id: 9,
-        subject: "Acting",
-        location: "Hendon",
-        price: 39,
-        spaces: 5
-    },
-    {
-        id: 10,
-        subject: "Animation",
-        location: "Hendon",
-        price: 44,
-        spaces: 5
-    }
+   
+{
+    id: 1,
+    subject: "English",
+    location: "Hendon",
+    price: 40,
+    spaces: 5,
+    icon: "fa-solid fa-book-open"
+},
+
+   
+{
+    id: 2,
+    subject: "History",
+    location: "Reading",
+    price: 36,
+    spaces: 5,
+    icon: "fa-solid fa-clock-rotate-left"
+},
+
+  
+{
+    id: 3,
+    subject: "Geography",
+    location: "London",
+    price: 29,
+    spaces: 5,
+    icon: "fa-solid fa-earth-europe"
+},
+
+   
+{
+    id: 4,
+    subject: "French",
+    location: "Wembley",
+    price: 33,
+    spaces: 5,
+    icon: "fa-brands fa-empire"
+},
+
+   
+{
+    id: 5,
+    subject: "Music",
+    location: "Slough",
+    price: 23,
+    spaces: 5,
+    icon: "fa-solid fa-guitar"
+},
+
+   
+{
+    id: 6,
+    subject: "Information Technology",
+    location: "Hendon",
+    price: 50,
+    spaces: 5,
+    icon: "fa-solid fa-computer"
+},
+
+   
+{
+    id: 7,
+    subject: "Spanish",
+    location: "Hendon",
+    price: 26,
+    spaces: 5,
+    icon: "fa-solid fa-peseta-sign"
+},
+
+   
+{
+    id: 8,
+    subject: "Cooking",
+    location: "Hendon",
+    price: 17,
+    spaces: 5,
+    icon: "fa-solid fa-kitchen-set"
+},
+
+   
+{
+    id: 9,
+    subject: "Acting",
+    location: "Hendon",
+    price: 39,
+    spaces: 5,
+    icon: "fa-solid fa-masks-theater"
+},
+
+{
+    id: 10,
+    subject: "Animation",
+    location: "Hendon",
+    price: 44,
+    spaces: 5,
+    icon: "fa-solid fa-pencil"
+}
+
 ],
 
 
