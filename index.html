@@ -10,18 +10,172 @@
 </head>
 
 <body>
+<div id="app">
+
 <h1>Afterschool lessons</h1>
 <p>Come and join the afterschool lessons</p>
 <main>
 <h2>Open classes</h2>
-<div>
-<h3>English</h3>
-<p>Location: Hendon</p>
-<p>Price: £40</p>
-<p>Spaces: 5</p>
+
+<label for="sortBy">Sort classes by:</label>
+
+<select id="sortBy" v-model="sortBy">
+    <option value="subject">Topics</option>
+    <option value="location">Location</option>
+    <option value="price">Price</option>
+    <option value="spaces">Places Left</option>
+</select>
+
+<label for="sortOrder">Sort Order:</label>
+
+<select id="sortOrder" v-model="sortOrder">
+    <option value="ascending">Ascending</option>
+    <option value="descending">Descending</option>
+</select>
+
+
+
+
+<div v-for="lesson in sortedClasses" :key="lesson.id">
+
+
+<h3>{{lesson.subject}}</h3>
+
+<p>Class Location: {{lesson.location}}</p>
+
+<p>Price: £{{lesson.price}}</p>
+
+<p>Lessons Available: {{lesson.spaces}}</p>
+
+
 <button>Add to Cart</button>
 </div>
 </main>
+</div>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+<script>
+const { createApp } = Vue;
+const app = createApp({
+    data() {
+        return {
+           
+
+classes: [
+    {
+        id: 1,
+        subject: "English",
+        location: "Hendon",
+        price: 40,
+        spaces: 5
+    },
+    {
+        id: 2,
+        subject: "History",
+        location: "Reading",
+        price: 36,
+        spaces: 5
+    },
+    {
+        id: 3,
+        subject: "Geography",
+        location: "London",
+        price: 29,
+        spaces: 5
+    },
+    {
+        id: 4,
+        subject: "French",
+        location: "Wembley",
+        price: 33,
+        spaces: 5
+    },
+    {
+        id: 5,
+        subject: "Music",
+        location: "Slough",
+        price: 23,
+        spaces: 5
+    },
+    {
+        id: 6,
+        subject: "Information Technology",
+        location: "Hendon",
+        price: 50,
+        spaces: 5
+    },
+    {
+        id: 7,
+        subject: "Spanish",
+        location: "Hendon",
+        price: 26,
+        spaces: 5
+    },
+    {
+        id: 8,
+        subject: "Cooking",
+        location: "Hendon",
+        price: 17,
+        spaces: 5
+    },
+    {
+        id: 9,
+        subject: "Acting",
+        location: "Hendon",
+        price: 39,
+        spaces: 5
+    },
+    {
+        id: 10,
+        subject: "Animation",
+        location: "Hendon",
+        price: 44,
+        spaces: 5
+    }
+],
+
+
+sortBy: "price",
+sortOrder: "ascending"
+        }
+    },
+
+   
+
+
+computed: {
+    sortedClasses: function() {
+        let orderSelected = this.sortOrder;
+        let topicSelected = this.sortBy;
+
+        function compareLessons(a, b) {
+            if (a[topicSelected] > b[topicSelected]) {
+                if (orderSelected === "ascending") return 1;
+                return -1;
+            }
+
+            if (a[topicSelected] < b[topicSelected]) {
+                if (orderSelected === "ascending") return -1;
+                return 1;
+            }
+
+            return 0;
+        }
+
+        return this.classes.slice().sort(compareLessons);
+    }
+}
+
+
+
+});
+
+app.mount('#app');
+</script>
+
+
+
 </body>
 </html>
 
