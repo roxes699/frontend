@@ -13,8 +13,15 @@
 <div id="app">
 
 <h1>Afterschool lessons</h1>
+<p>Lessons in Cart: {{ cart.length }}</p>
+<button @click="showCart = !showCart" :disabled="cart.length === 0 && !showCart">
+    {{ showCart ? "Back to Lessons" : "View Cart" }}
+</button>
+
+
 <p>Come and join the afterschool lessons</p>
-<main>
+<main v-if="!showCart">
+
 <h2>Open classes</h2>
 
 <label for="sortBy">Sort classes by:</label>
@@ -35,7 +42,6 @@
 
 
 
-
 <div v-for="lesson in sortedClasses" :key="lesson.id">
 
 
@@ -48,10 +54,32 @@
 <p>Lessons Available: {{lesson.spaces}}</p>
 
 
-<button>Add to Cart</button>
+<button @click="addToCart(lesson)" :disabled="lesson.spaces === 0">
+    Add to Cart
+</button>
+
 </div>
 </main>
+
+
+<main v-else>
+    <h2>My Basket</h2>
+    <p>Lessons in Basket: {{ cart.length }}</p>
+
+    <div v-for="(lessonId, index) in cart" :key="index">
+        <h3>{{ getLesson(lessonId).subject }}</h3>
+        <p>Price: £{{ getLesson(lessonId).price }}</p>
+
+        <button @click="removeLesson(index)">
+            Remove Lesson
+        </button>
+    </div>
+
+</main>
+
+
 </div>
+
 
 <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
@@ -136,8 +164,13 @@ classes: [
 ],
 
 
+
 sortBy: "price",
-sortOrder: "ascending"
+sortOrder: "ascending",
+cart: [],
+showCart: false
+
+
         }
     },
 
@@ -163,15 +196,43 @@ computed: {
             return 0;
         }
 
+       
         return this.classes.slice().sort(compareLessons);
+    }
+},
+
+
+methods: {
+    addToCart: function(lesson) {
+        if (lesson.spaces > 0) {
+            this.cart.push(lesson.id);
+            lesson.spaces = lesson.spaces - 1;
+        }
+    },
+
+    getLesson: function(lessonId) {
+        for (let lesson of this.classes) {
+            if (lesson.id === lessonId) {
+                return lesson;
+            }
+        }
+    },
+
+    removeLesson: function(index) {
+        let lessonId = this.cart[index];
+        let lesson = this.getLesson(lessonId);
+
+        if (lesson) {
+            lesson.spaces = lesson.spaces + 1;
+            this.cart.splice(index, 1);
+        }
     }
 }
 
 
-
 });
-
 app.mount('#app');
+
 </script>
 
 
