@@ -1,3 +1,4 @@
+
 <!DOCTYPE HTML>
 <html lang="en">
 <head>
@@ -5,10 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Afterschool lessons</title>
 
-
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
-
 
 </head>
 
@@ -22,12 +21,13 @@
 </p>
 
 <p>Lessons in Cart: {{ cart.length }}</p>
+
 <button @click="showCart = !showCart" :disabled="cart.length === 0 && !showCart">
     {{ showCart ? "Back to Lessons" : "View Cart" }}
 </button>
 
-
 <p>Come and join the afterschool lessons</p>
+
 <main v-if="!showCart">
 
 <h2>Open classes</h2>
@@ -48,33 +48,29 @@
     <option value="descending">Descending</option>
 </select>
 
-
-
 <div v-for="lesson in sortedClasses" :key="lesson.id">
-<i v-bind:class="lesson.icon"></i>
 
+    <i v-bind:class="lesson.icon"></i>
 
+    <h3>{{lesson.subject}}</h3>
 
-<h3>{{lesson.subject}}</h3>
+    <p>Class Location: {{lesson.location}}</p>
 
-<p>Class Location: {{lesson.location}}</p>
+    <p>Price: £{{lesson.price}}</p>
 
-<p>Price: £{{lesson.price}}</p>
+    <p>Lessons Available: {{lesson.spaces}}</p>
 
-<p>Lessons Available: {{lesson.spaces}}</p>
-
-
-<button @click="addToCart(lesson)" :disabled="lesson.spaces === 0">
-    Add to Cart
-</button>
+    <button @click="addToCart(lesson)" :disabled="lesson.spaces === 0">
+        Add to Cart
+    </button>
 
 </div>
 </main>
 
-
-
 <main v-else>
+
     <h2>My Basket</h2>
+
     <p>Lessons in Basket: {{ cart.length }}</p>
 
     <div v-for="(lessonId, index) in cart" :key="index">
@@ -94,247 +90,216 @@
     <label for="customerPhone">Phone Number:</label>
     <input type="text" id="customerPhone" v-model="customerPhone">
 
-    <button @click="confirmBooking" :disabled="!checkoutValid">
+    <button @click="confirmBooking" :disabled="!checkoutValid || bookingGettingDone">
         Confirm Booking
     </button>
 
 </main>
 
-
-
 </div>
-
 
 <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
 <script>
 const { createApp } = Vue;
+
 const app = createApp({
+
     data() {
         return {
-           
+            classes: [],
 
-classes: [
-   
-{
-    id: 1,
-    subject: "English",
-    location: "Hendon",
-    price: 40,
-    spaces: 5,
-    icon: "fa-solid fa-book-open"
-},
+            sortBy: "price",
+            sortOrder: "ascending",
 
-   
-{
-    id: 2,
-    subject: "History",
-    location: "Reading",
-    price: 36,
-    spaces: 5,
-    icon: "fa-solid fa-clock-rotate-left"
-},
-
-  
-{
-    id: 3,
-    subject: "Geography",
-    location: "London",
-    price: 29,
-    spaces: 5,
-    icon: "fa-solid fa-earth-europe"
-},
-
-   
-{
-    id: 4,
-    subject: "French",
-    location: "Wembley",
-    price: 33,
-    spaces: 5,
-    icon: "fa-brands fa-empire"
-},
-
-   
-{
-    id: 5,
-    subject: "Music",
-    location: "Slough",
-    price: 23,
-    spaces: 5,
-    icon: "fa-solid fa-guitar"
-},
-
-   
-{
-    id: 6,
-    subject: "Information Technology",
-    location: "Hendon",
-    price: 50,
-    spaces: 5,
-    icon: "fa-solid fa-computer"
-},
-
-   
-{
-    id: 7,
-    subject: "Spanish",
-    location: "Hendon",
-    price: 26,
-    spaces: 5,
-    icon: "fa-solid fa-peseta-sign"
-},
-
-   
-{
-    id: 8,
-    subject: "Cooking",
-    location: "Hendon",
-    price: 17,
-    spaces: 5,
-    icon: "fa-solid fa-kitchen-set"
-},
-
-   
-{
-    id: 9,
-    subject: "Acting",
-    location: "Hendon",
-    price: 39,
-    spaces: 5,
-    icon: "fa-solid fa-masks-theater"
-},
-
-{
-    id: 10,
-    subject: "Animation",
-    location: "Hendon",
-    price: 44,
-    spaces: 5,
-    icon: "fa-solid fa-pencil"
-}
-
-],
-
-
-
-sortBy: "price",
-sortOrder: "ascending",
-
-cart: [],
-showCart: false,
-customerName: "",
-customerPhone: "",
-bookingSubmitted: false
-
-
-
+            cart: [],
+            showCart: false,
+            customerName: "",
+            customerPhone: "",
+            bookingSubmitted: false,
+            bookingGettingDone: false
         }
     },
 
-   
-
-
-
-computed: {
-    sortedClasses: function() {
-        let orderSelected = this.sortOrder;
-        let topicSelected = this.sortBy;
-
-        function compareLessons(a, b) {
-            if (a[topicSelected] > b[topicSelected]) {
-                if (orderSelected === "ascending") return 1;
-                return -1;
-            }
-
-            if (a[topicSelected] < b[topicSelected]) {
-                if (orderSelected === "ascending") return -1;
-                return 1;
-            }
-
-            return 0;
-        }
-
-        return this.classes.slice().sort(compareLessons);
+    created: function() {
+        this.fetchLessons();
     },
 
-    checkoutValid: function() {
-        let name = this.customerName.trim();
-        let phone = this.customerPhone;
+    computed: {
+        sortedClasses: function() {
+            let orderSelected = this.sortOrder;
+            let topicSelected = this.sortBy;
 
-        if (name === "" || phone === "" || this.cart.length === 0) {
-            return false;
-        }
+            function compareLessons(a, b) {
+                if (a[topicSelected] > b[topicSelected]) {
+                    if (orderSelected === "ascending") return 1;
+                    return -1;
+                }
 
-        for (let i = 0; i < name.length; i++) {
-            let letter = name[i];
+                if (a[topicSelected] < b[topicSelected]) {
+                    if (orderSelected === "ascending") return -1;
+                    return 1;
+                }
 
-            if (!((letter >= "A" && letter <= "Z") ||
-                  (letter >= "a" && letter <= "z") ||
-                  letter === " ")) {
+                return 0;
+            }
+
+            return this.classes.slice().sort(compareLessons);
+        },
+
+        checkoutValid: function() {
+            let name = this.customerName.trim();
+            let phone = this.customerPhone;
+
+            if (name === "" || phone === "" || this.cart.length === 0) {
                 return false;
             }
-        }
 
-        for (let i = 0; i < phone.length; i++) {
-            if (phone[i] < "0" || phone[i] > "9") {
-                return false;
+            for (let i = 0; i < name.length; i++) {
+                let letter = name[i];
+
+                if (!((letter >= "A" && letter <= "Z") ||
+                      (letter >= "a" && letter <= "z") ||
+                      letter === " ")) {
+                    return false;
+                }
+            }
+
+            for (let i = 0; i < phone.length; i++) {
+                if (phone[i] < "0" || phone[i] > "9") {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    },
+
+    methods: {
+
+        async fetchLessons() {
+            const url = "http://localhost:3000/lessons";
+
+            let response = await fetch(url);
+            let lesson = await response.json();
+
+            this.classes = lesson.map(function(item) {
+                return {
+                    id: item.id,
+                    subject: item.topic,
+                    location: item.location,
+                    price: item.price,
+                    spaces: item.space,
+                    icon: item.icon
+                };
+            });
+        },
+
+        addToCart: function(lesson) {
+            if (lesson.spaces > 0) {
+                this.cart.push(lesson.id);
+                lesson.spaces = lesson.spaces - 1;
+            }
+        },
+
+        getLesson: function(lessonId) {
+            for (let lesson of this.classes) {
+                if (lesson.id === lessonId) {
+                    return lesson;
+                }
+            }
+        },
+
+        removeLesson: function(index) {
+            let lessonId = this.cart[index];
+            let lesson = this.getLesson(lessonId);
+
+            if (lesson) {
+                lesson.spaces = lesson.spaces + 1;
+                this.cart.splice(index, 1);
+            }
+        },
+
+        confirmBooking: async function() {
+            if (!this.checkoutValid || this.bookingGettingDone) {
+                return;
+            }
+
+            this.bookingGettingDone = true;
+            this.bookingSubmitted = false;
+
+            var booking = {
+                name: this.customerName.trim(),
+                phone: this.customerPhone,
+                lessonIDs: this.cart.slice(),
+                spaces: this.cart.map(function() {
+                    return 1;
+                })
+            };
+
+            try {
+                var bookingOrder = {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(booking)
+                };
+
+                var response = await fetch(
+                    "http://localhost:3000/orders",
+                    bookingOrder
+                );
+
+                if (!response.ok) {
+                    alert("Booking could not be saved");
+                    return;
+                }
+
+                for (let lesson of this.classes) {
+                    if (this.cart.includes(lesson.id)) {
+                        var updateOptions = {
+                            method: "PUT",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                space: lesson.spaces
+                            })
+                        };
+
+                        var updateResponse = await fetch(
+                            "http://localhost:3000/lessons/" + lesson.id,
+                            updateOptions
+                        );
+
+                        if (!updateResponse.ok) {
+                            alert("Booking saved, but lesson spaces could not be updated. Check MongoDB before trying again.");
+                            return;
+                        }
+                    }
+                }
+
+                this.bookingSubmitted = true;
+                this.cart = [];
+                this.showCart = false;
+
+                await this.fetchLessons();
+
+            } catch (error) {
+                alert("Connection error. Check MongoDB before trying again.");
+            } finally {
+                this.bookingGettingDone = false;
             }
         }
-
-        return true;
     }
-},
-
-
-
-
-methods: {
-    addToCart: function(lesson) {
-        if (lesson.spaces > 0) {
-            this.cart.push(lesson.id);
-            lesson.spaces = lesson.spaces - 1;
-        }
-    },
-
-    getLesson: function(lessonId) {
-        for (let lesson of this.classes) {
-            if (lesson.id === lessonId) {
-                return lesson;
-            }
-        }
-    },
-
-    removeLesson: function(index) {
-        let lessonId = this.cart[index];
-        let lesson = this.getLesson(lessonId);
-
-        if (lesson) {
-            lesson.spaces = lesson.spaces + 1;
-            this.cart.splice(index, 1);
-        }
-    },
-
-    confirmBooking: function() {
-        if (this.checkoutValid) {
-            this.bookingSubmitted = true;
-            this.cart = [];
-            this.showCart = false;
-        }
-    }
-}
-
-
 
 });
+
 app.mount('#app');
 
 </script>
 
-
-
 </body>
 </html>
-
-
 
