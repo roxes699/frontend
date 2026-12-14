@@ -186,7 +186,7 @@ const app = createApp({
     methods: {
 
         async fetchLessons() {
-            const url = "https://afterschool-backend-ne4c.onrender.com/lessons";
+            const url = "https://m00949565-afterschool-backend-2.onrender.com/lessons";
 
             let response = await fetch(url);
             let lesson = await response.json();
@@ -256,7 +256,7 @@ const app = createApp({
                 };
 
                 var response = await fetch(
-                    "https://afterschool-backend-ne4c.onrender.com/orders",
+                    "https://m00949565-afterschool-backend-2.onrender.com/orders",
                     bookingOrder
                 );
 
@@ -278,7 +278,7 @@ const app = createApp({
                         };
 
                         var updateResponse = await fetch(
-                            "https://afterschool-backend-ne4c.onrender.com/lessons/" + lesson.id,
+                            "https://m00949565-afterschool-backend-2.onrender.com/lessons/" + lesson.id,
                             updateOptions
                         );
 
